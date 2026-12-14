@@ -36,21 +36,29 @@ interface CalendarClientProps {
     room: string;
   }[];
   events: CalendarEvent[];
+  initialYear: number;
+  initialMonth: number;
+  todayKey: string;
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function toDateKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
+function toUtcDateKey(d: Date): string {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(
     2,
     "0"
-  )}-${String(d.getDate()).padStart(2, "0")}`;
+  )}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
-export function CalendarClient({ classes, events }: CalendarClientProps) {
-  const today = useMemo(() => new Date(), []);
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth());
+export function CalendarClient({
+  classes,
+  events,
+  initialYear,
+  initialMonth,
+  todayKey,
+}: CalendarClientProps) {
+  const [viewYear, setViewYear] = useState(initialYear);
+  const [viewMonth, setViewMonth] = useState(initialMonth);
   const [classFilter, setClassFilter] = useState<string>("ALL");
 
   const filteredEvents = useMemo(() => {
@@ -61,7 +69,7 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const ev of filteredEvents) {
-      const key = toDateKey(new Date(ev.dueDate));
+      const key = toUtcDateKey(new Date(ev.dueDate));
       const list = map.get(key) ?? [];
       list.push(ev);
       map.set(key, list);
@@ -70,16 +78,16 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
   }, [filteredEvents]);
 
   const calendarCells = useMemo(() => {
-    const firstOfMonth = new Date(viewYear, viewMonth, 1);
-    const startWeekday = firstOfMonth.getDay();
-    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const firstOfMonth = new Date(Date.UTC(viewYear, viewMonth, 1));
+    const startWeekday = firstOfMonth.getUTCDay();
+    const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
 
     const cells: { date: Date; inCurrentMonth: boolean }[] = [];
 
     // Leading days from previous month
     for (let i = startWeekday - 1; i >= 0; i--) {
       cells.push({
-        date: new Date(viewYear, viewMonth, -i),
+        date: new Date(Date.UTC(viewYear, viewMonth, -i)),
         inCurrentMonth: false,
       });
     }
@@ -87,7 +95,7 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
     // Current month days
     for (let day = 1; day <= daysInMonth; day++) {
       cells.push({
-        date: new Date(viewYear, viewMonth, day),
+        date: new Date(Date.UTC(viewYear, viewMonth, day)),
         inCurrentMonth: true,
       });
     }
@@ -96,7 +104,7 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
     while (cells.length % 7 !== 0) {
       const nextIdx = cells.length - (startWeekday + daysInMonth) + 1;
       cells.push({
-        date: new Date(viewYear, viewMonth + 1, nextIdx),
+        date: new Date(Date.UTC(viewYear, viewMonth + 1, nextIdx)),
         inCurrentMonth: false,
       });
     }
@@ -107,7 +115,8 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
   const monthLabel = new Intl.DateTimeFormat("en-US", {
     month: "long",
     year: "numeric",
-  }).format(new Date(viewYear, viewMonth, 1));
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(viewYear, viewMonth, 1)));
 
   const goPrevMonth = () => {
     if (viewMonth === 0) {
@@ -128,11 +137,9 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
   };
 
   const goToday = () => {
-    setViewYear(today.getFullYear());
-    setViewMonth(today.getMonth());
+    setViewYear(initialYear);
+    setViewMonth(initialMonth);
   };
-
-  const todayKey = toDateKey(today);
 
   return (
     <div className="space-y-6">
@@ -231,7 +238,7 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
 
         <div className="grid grid-cols-7 divide-x divide-y divide-[#EFE9DD]">
           {calendarCells.map(({ date, inCurrentMonth }) => {
-            const key = toDateKey(date);
+            const key = toUtcDateKey(date);
             const dayEvents = eventsByDay.get(key) ?? [];
             const isToday = key === todayKey;
 
@@ -252,7 +259,7 @@ export function CalendarClient({ classes, events }: CalendarClientProps) {
                         : "text-[#9AA0AE]"
                     }`}
                   >
-                    {date.getDate()}
+                    {date.getUTCDate()}
                   </span>
                   {dayEvents.length > 0 && (
                     <span className="font-mono text-[10px] text-[#C98A2C]">

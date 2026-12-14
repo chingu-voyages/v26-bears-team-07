@@ -94,11 +94,7 @@ export function ClassworkClient({
   const [topic, setTopic] = useState("Repertoire");
   const [type, setType] = useState<AssignmentType>("PRACTICE_LOG");
   const [points, setPoints] = useState("100");
-  const [dueDate, setDueDate] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 7);
-    return d.toISOString().slice(0, 10);
-  });
+  const [dueDate, setDueDate] = useState("");
   const [pieceTitle, setPieceTitle] = useState("");
   const [targetBpm, setTargetBpm] = useState("92");
   const [practiceGoalMins, setPracticeGoalMins] = useState("45");
