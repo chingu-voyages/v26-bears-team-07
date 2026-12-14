@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #fdfbf7;
+  --color-surface: #ffffff;
+  --color-parchment: #f5f0e6;
+  --color-conservatory: #26418f;
+  --color-conservatory-deep: #1b2e66;
+  --color-brass: #c98a2c;
+  --color-forest: #245347;
+  --color-burgundy: #8c2d3b;
+  --color-ink: #1b1f2a;
+  --color-muted: #5b6272;
+  --color-score: #e6dfd3;
+
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  --bg-ivory: #fdfbf7;
+  --bg-surface: #ffffff;
+  --bg-parchment-tint: #f5f0e6;
+  --accent-conservatory: #26418f;
+  --accent-brass: #c98a2c;
+  --accent-forest: #245347;
+  --accent-burgundy: #8c2d3b;
+  --text-ink: #1b1f2a;
+  --text-muted: #5b6272;
+  --border-score: #e6dfd3;
+}
+
+html {
+  background-color: var(--bg-ivory);
+  color: var(--text-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Subtle sheet-music ledger styling */
+.staff-divider {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 3px,
+    rgba(230, 223, 211, 0.7) 3px,
+    rgba(230, 223, 211, 0.7) 4px
+  );
+  height: 17px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus outlines in conservatory indigo */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #26418f;
+  outline-offset: 2px;
+}
+
+/* Custom range slider for metronome BPM */
+input[type="range"].metronome-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #e6dfd3;
+}
+
+input[type="range"].metronome-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #c98a2c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(27, 31, 42, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].metronome-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #c98a2c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(27, 31, 42, 0.25);
+  cursor: pointer;
+}
